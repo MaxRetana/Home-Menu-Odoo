@@ -1,0 +1,35 @@
+version: '3'
+services:
+  db_odoo_home:
+    image: postgres:15
+    volumes:
+      - odoo_pg_data_home:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_PASSWORD=odoo
+      - POSTGRES_USER=odoo
+    restart: always
+    container_name: db_odoo_home
+
+  odoo_home_19:
+    image: odoo:19
+    depends_on:
+      - db_odoo_home
+    ports:
+      - "9999:8069"
+    volumes:
+      - odoo_data_home:/var/lib/odoo
+      - ./extra-addons:/mnt/extra-addons
+      - ./config/local.conf:/etc/odoo/odoo.conf
+      - ./odoo-filestore:/var/lib/odoo/.local/share/Odoo/filestore
+    environment:
+      - HOST=db_odoo_home
+      - USER=odoo
+      - PASSWORD=odoo
+    container_name: odoo_home_19
+    restart: unless-stopped
+    command: --dev all
+
+volumes:
+  odoo_pg_data_home:
+  odoo_data_home:
